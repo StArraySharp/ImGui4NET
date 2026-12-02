@@ -54,5 +54,8 @@ namespace ImGui4NET
 
         [NativeTypeName("bool")]
         public byte WantClose;
+
+        [NativeTypeName("bool")]
+        public byte ContentsIsVisible;
     }
 }

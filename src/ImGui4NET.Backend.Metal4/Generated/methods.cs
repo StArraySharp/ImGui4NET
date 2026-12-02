@@ -22,7 +22,7 @@ namespace ImGui4NET.Backend.Metal4
         public static extern void NewFrame(MTL4RenderPassDescriptor renderPassDescriptor, int frameInFlightIndex);
 
         [DllImport("imgui_backend_metal4", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z31ImGui_ImplMetal4_RenderDrawDataP10ImDrawDataPU28objcproto17MTL4CommandBuffer11objc_objectPU35objcproto24MTL4RenderCommandEncoder11objc_object", ExactSpelling = true)]
-        public static extern void RenderDrawData(ImDrawData* drawData, [NativeTypeName("id<MTL4CommandBuffer>")] MTL4CommandBuffer commandBuffer, [NativeTypeName("id<MTL4RenderCommandEncoder>")] MTL4RenderCommandEncoder commandEncoder);
+        public static extern void RenderDrawData(ImDrawData* draw_data, [NativeTypeName("id<MTL4CommandBuffer>")] MTL4CommandBuffer commandBuffer, [NativeTypeName("id<MTL4RenderCommandEncoder>")] MTL4RenderCommandEncoder commandEncoder);
 
         [DllImport("imgui_backend_metal4", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z36ImGui_ImplMetal4_CreateDeviceObjectsPU19objcproto9MTLDevice11objc_object", ExactSpelling = true)]
         [return: NativeTypeName("bool")]
@@ -33,5 +33,8 @@ namespace ImGui4NET.Backend.Metal4
 
         [DllImport("imgui_backend_metal4", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z30ImGui_ImplMetal4_UpdateTextureP13ImTextureData", ExactSpelling = true)]
         public static extern void UpdateTexture(ImTextureData* tex);
+
+        [DllImport("imgui_backend_metal4", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z38ImGui_ImplMetal4_SetDisplaySyncEnabledb", ExactSpelling = true)]
+        public static extern void SetDisplaySyncEnabled([NativeTypeName("bool")] byte enabled);
     }
 }

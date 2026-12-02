@@ -57,6 +57,9 @@ namespace ImGui4NET
         [NativeTypeName("bool")]
         public byte PreloadedAllGlyphsRanges;
 
+        [NativeTypeName("ImS8")]
+        public sbyte LoadedFontDefaultAsVector;
+
         public int BakedPool_Size;
         public int BakedPool_Capacity;
         public ImVector<IntPtr> BakedPool_Blocks;

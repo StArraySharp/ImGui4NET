@@ -1314,9 +1314,9 @@ namespace ImGui4NET
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui20SetNextItemStorageIDEj", ExactSpelling = true)]
         public static extern void SetNextItemStorageID([NativeTypeName("ImGuiID")] uint storage_id);
 
-        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui15TreeNodeGetOpenEj", ExactSpelling = true)]
+        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui15TreeNodeGetOpenEji", ExactSpelling = true)]
         [return: NativeTypeName("bool")]
-        public static extern byte TreeNodeGetOpen([NativeTypeName("ImGuiID")] uint storage_id);
+        public static extern byte TreeNodeGetOpen([NativeTypeName("ImGuiID")] uint storage_id, [NativeTypeName("ImGuiTreeNodeFlags")] int flags = 0);
 
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui10SelectableEPKcbiRK6ImVec2", ExactSpelling = true)]
         [return: NativeTypeName("bool")]
@@ -1804,6 +1804,10 @@ namespace ImGui4NET
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui13IsItemFocusedEv", ExactSpelling = true)]
         [return: NativeTypeName("bool")]
         public static extern byte IsItemFocused();
+
+        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui14IsItemDisabledEv", ExactSpelling = true)]
+        [return: NativeTypeName("bool")]
+        public static extern byte IsItemDisabled();
 
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui13IsItemClickedEi", ExactSpelling = true)]
         [return: NativeTypeName("bool")]
@@ -2762,6 +2766,9 @@ namespace ImGui4NET
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui31UpdateMouseMovingWindowEndFrameEv", ExactSpelling = true)]
         public static extern void UpdateMouseMovingWindowEndFrame();
 
+        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui20FindLatestInputEventEP12ImGuiContext19ImGuiInputEventTypei", ExactSpelling = true)]
+        public static extern ImGuiInputEvent* FindLatestInputEvent(ImGuiContext* ctx, ImGuiInputEventType type, int arg = -1);
+
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui26TranslateWindowsInViewportEP14ImGuiViewportPRK6ImVec2S4_S4_S4_", ExactSpelling = true)]
         public static extern void TranslateWindowsInViewport(ImGuiViewportP* viewport, in ImVec2 old_pos, in ImVec2 new_pos, in ImVec2 old_size, in ImVec2 new_size);
 
@@ -3451,6 +3458,10 @@ namespace ImGui4NET
         [return: NativeTypeName("bool")]
         public static extern byte TabItemEx(ImGuiTabBar* tab_bar, [MarshalAs(UnmanagedType.LPUTF8Str)] string label, bool* p_open, [NativeTypeName("ImGuiTabItemFlags")] int flags, ImGuiWindow* docked_window);
 
+        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui26TabItemIsContentsAppearingEv", ExactSpelling = true)]
+        [return: NativeTypeName("bool")]
+        public static extern byte TabItemIsContentsAppearing();
+
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui14TabItemSpacingEPKcif", ExactSpelling = true)]
         public static extern void TabItemSpacing([MarshalAs(UnmanagedType.LPUTF8Str)] string str_id, [NativeTypeName("ImGuiTabItemFlags")] int flags, float width);
 
@@ -3588,14 +3599,14 @@ namespace ImGui4NET
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui11RenderArrowEP10ImDrawList6ImVec2j8ImGuiDirf", ExactSpelling = true)]
         public static extern void RenderArrow(ImDrawList* draw_list, ImVec2 pos, [NativeTypeName("ImU32")] uint col, ImGuiDir dir, float scale = 1.0f);
 
+        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui13RenderArrowExEP10ImDrawList6ImVec2jfffS2_f", ExactSpelling = true)]
+        public static extern void RenderArrowEx(ImDrawList* draw_list, ImVec2 pos, [NativeTypeName("ImU32")] uint col, float cos_a, float sin_a, float scale, ImVec2 arrow_sizes, float arrow_th);
+
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui12RenderBulletEP10ImDrawList6ImVec2j", ExactSpelling = true)]
         public static extern void RenderBullet(ImDrawList* draw_list, ImVec2 pos, [NativeTypeName("ImU32")] uint col);
 
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui15RenderCheckMarkEP10ImDrawList6ImVec2jf", ExactSpelling = true)]
         public static extern void RenderCheckMark(ImDrawList* draw_list, ImVec2 pos, [NativeTypeName("ImU32")] uint col, float sz);
-
-        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui21RenderArrowPointingAtEP10ImDrawList6ImVec2S2_8ImGuiDirj", ExactSpelling = true)]
-        public static extern void RenderArrowPointingAt(ImDrawList* draw_list, ImVec2 pos, ImVec2 half_sz, ImGuiDir direction, [NativeTypeName("ImU32")] uint col);
 
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_ZN5ImGui19RenderArrowDockMenuEP10ImDrawList6ImVec2fj", ExactSpelling = true)]
         public static extern void RenderArrowDockMenu(ImDrawList* draw_list, ImVec2 p_min, float sz, [NativeTypeName("ImU32")] uint col);
@@ -4075,6 +4086,9 @@ namespace ImGui4NET
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z34ImFontAtlasBakedSetFontGlyphBitmapP11ImFontAtlasP11ImFontBakedP12ImFontConfigP11ImFontGlyphP13ImTextureRectPKh15ImTextureFormati", ExactSpelling = true)]
         public static extern void ImFontAtlasBakedSetFontGlyphBitmap(ImFontAtlas* atlas, ImFontBaked* baked, ImFontConfig* src, ImFontGlyph* glyph, ImTextureRect* r, [NativeTypeName("const unsigned char *")] byte* src_pixels, ImTextureFormat src_fmt, int src_pitch);
 
+        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z34ImFontBaked_BuildLoadGlyphAdvanceXP11ImFontBakedt", ExactSpelling = true)]
+        public static extern float ImFontBaked_BuildLoadGlyphAdvanceX(ImFontBaked* baked, [NativeTypeName("ImWchar")] ushort codepoint);
+
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z19ImFontAtlasPackInitP11ImFontAtlas", ExactSpelling = true)]
         public static extern void ImFontAtlasPackInit(ImFontAtlas* atlas);
 
@@ -4105,6 +4119,10 @@ namespace ImGui4NET
 
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z36ImFontAtlasUpdateDrawListsSharedDataP11ImFontAtlas", ExactSpelling = true)]
         public static extern void ImFontAtlasUpdateDrawListsSharedData(ImFontAtlas* atlas);
+
+        [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z46ImFontAtlasHeuristicShouldUseDefaultVectorFontP11ImFontAtlas", ExactSpelling = true)]
+        [return: NativeTypeName("bool")]
+        public static extern byte ImFontAtlasHeuristicShouldUseDefaultVectorFont(ImFontAtlas* atlas);
 
         [DllImport("imgui", CallingConvention = CallingConvention.Cdecl, EntryPoint = "_Z30ImFontAtlasTextureBlockConvertPKh15ImTextureFormatiPhS1_iii", ExactSpelling = true)]
         public static extern void ImFontAtlasTextureBlockConvert([NativeTypeName("const unsigned char *")] byte* src_pixels, ImTextureFormat src_fmt, int src_pitch, [NativeTypeName("unsigned char *")] byte* dst_pixels, ImTextureFormat dst_fmt, int dst_pitch, int w, int h);

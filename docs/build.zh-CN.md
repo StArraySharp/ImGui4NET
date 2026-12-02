@@ -119,7 +119,8 @@ LP64 平台的符号差异由 `tools/lp64-aliases.py` 在链接期用 `--defsym`
 | `MACOS_MIN_VERSION` | `11.0` | `-mmacosx-version-min` / `-platform_version` |
 | `MACOS_ARCHES` | `x64 arm64` | 要编译的架构 |
 | `MACOS_CXX` | 自动探测 clang | 编译 macOS 目标文件 |
-| `MACOS_LD` | 自动探测 `ld64.lld` | Mach-O 链接器 |
+| `MACOS_LD` | `ld64.lld`，macOS 上也可用 Xcode 的 `ld` | Mach-O 链接器 |
+| `VULKAN_INCLUDE_DIR` | Vulkan SDK 或工具链的头文件目录 | macOS Vulkan 构建所需的 `vulkan/vulkan.h` 所在的 include 根目录 |
 
 ---
 
@@ -246,7 +247,7 @@ Android 上可用的后端：
 ./tools/generate.sh --macos --no-generate
 ```
 
-会编译出 `osx-x64` 和 `osx-arm64` 两份 `libimgui.dylib`，以及 OpenGL2、OpenGL3、Glut、Metal、OSX 后端（Metal4 只有 arm64 一份）。在 Windows 或 Linux 上都能跑，**不需要 Mac**。
+会为 `osx-x64` 和 `osx-arm64` 编译 `libimgui.dylib` 及下表中适用的后端。在 macOS 上可直接构建，也可在 Windows 或 Linux 上交叉编译。
 
 **唯一麻烦的地方是 SDK。** 链接 Mach-O 需要 Apple 的系统头文件、libc++ 头文件，以及代替真实动态库的 `.tbd` 存根，这些都不在普通的宿主工具链里。所以 `tools/fetch-macos-sdk.sh` 会在首次使用时下载重发布的 SDK：
 
@@ -255,7 +256,7 @@ Android 上可用的后端：
 ./tools/fetch-macos-sdk.sh /opt/sdk     # 或者别的位置
 ```
 
-`generate.sh --macos` 发现 `MACOS_SDK_DIR` 不存在时会自动调用它。解压后约 1.4 GB，已在 `.gitignore` 里。
+未设置 `MACOS_SDK_DIR` 时，脚本优先使用仓库内已有的 SDK；如果没有，macOS 上使用 Xcode 的 SDK，交叉编译时则自动下载。下载的 SDK 解压后约 1.4 GB，已在 `.gitignore` 里。
 
 macOS 上可用的后端：
 
@@ -263,10 +264,20 @@ macOS 上可用的后端：
 |---|:---:|---|
 | OpenGL2 / OpenGL3 | ✅ | `-framework OpenGL` |
 | Glut | ✅ | `-framework OpenGL -framework GLUT -framework Cocoa` |
-| Glfw / Sdl2 / Sdl3 / Vulkan | ❌ | 头文件不在 SDK 里，暂未内置 |
+| Glfw / Sdl2 / Sdl3 | ❌ | 头文件不在 macOS SDK 里 |
+| Vulkan | ✅ 需要 Vulkan 头文件 | 由应用提供函数指针，不链接 Vulkan loader |
 | Metal | ✅ | `-framework Metal -framework MetalKit -framework Cocoa -framework QuartzCore` |
 | Metal4 | ✅ 仅 arm64 | `-framework Metal -framework QuartzCore -framework Cocoa`；要求 macOS 26 与 Apple Silicon |
 | OSX | ✅ | `-framework Cocoa -framework GameController -framework Metal -framework QuartzCore` |
+
+如果已有 core dylib，可只重建 Vulkan，不重新生成绑定或重建其他原生库：
+
+```bash
+VULKAN_INCLUDE_DIR=/path/to/vulkan-sdk/include ./tools/generate.sh --macos-vulkan-only
+```
+
+可用 `VULKAN_INCLUDE_DIR` 固定头文件目录，或让脚本从 `VULKAN_SDK`、MSYS2 或系统目录探测。完整 macOS 构建找不到头文件时会跳过 Vulkan；仅构建 Vulkan 时则会报错。
+后端使用 `IMGUI_IMPL_VULKAN_NO_PROTOTYPES`。macOS 用户需安装 Vulkan SDK loader 和 MoltenVK ICD；托管应用须先调用 `ImGui_ImplVulkan.LoadFunctions` 提供函数指针，再调用 `Init` 或会调用 Vulkan 的后端辅助方法。
 
 脚本处理了三个 macOS 特有的点：
 
@@ -295,7 +306,7 @@ pacman -S mingw-w64-x86_64-lld
 
 | 后端 | `-mmacosx-version-min` | `minos` | 架构 |
 |---|---|---|---|
-| OpenGL2 / OpenGL3 / Glut / Metal / OSX | `MACOS_MIN_VERSION`（11.0） | 11.0 | x64 + arm64 |
+| OpenGL2 / OpenGL3 / Glut / Vulkan / Metal / OSX | `MACOS_MIN_VERSION`（11.0） | 11.0 | x64 + arm64 |
 | Metal4 | `26.0` | **26.0** | **仅 arm64** |
 
 `imgui_impl_metal4.mm` 绑定了 `MTL4RenderPassDescriptor` 与 `MTL4CommandQueue`，两者都是 `API_AVAILABLE(macos(26.0))`，而源码里没有任何运行时守卫。用 11.0 的门槛编译只会**消掉警告**：dylib 仍会被 macOS 11 的 dyld 接受，然后在第一次查符号时失败。记录 `minos=26.0` 才能把这个隐患变成诚实的加载期拒绝。同时它只支持 arm64，因为 Metal 4 需要 Apple Silicon。
@@ -535,7 +546,7 @@ git tag v1.93.0.2
 git push origin main --tags
 ```
 
-标签与包版本不一致时工作流会拒绝发布。
+标签与包版本不一致时工作流会拒绝发布；NuGet 会省略值为零的第四段，例如 `v1.93.1.0` 对应 NuGet 包版本 `1.93.1`。
 
 本地预演：
 

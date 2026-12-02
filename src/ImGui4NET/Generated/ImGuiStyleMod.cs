@@ -26,7 +26,7 @@ namespace ImGui4NET
         [NativeTypeName("ImGuiStyleVar")]
         public int VarIdx;
 
-        [NativeTypeName("__AnonymousRecord_imgui_internal_L1025_C5")]
+        [NativeTypeName("__AnonymousRecord_imgui_internal_L1032_C5")]
         public _Anonymous_e__Union Anonymous;
 
         [UnscopedRef]

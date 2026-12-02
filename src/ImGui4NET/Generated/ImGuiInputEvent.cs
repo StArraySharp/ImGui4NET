@@ -30,7 +30,7 @@ namespace ImGui4NET
         [NativeTypeName("ImU32")]
         public uint EventId;
 
-        [NativeTypeName("__AnonymousRecord_imgui_internal_L1669_C5")]
+        [NativeTypeName("__AnonymousRecord_imgui_internal_L1676_C5")]
         public _Anonymous_e__Union Anonymous;
 
         [NativeTypeName("bool")]

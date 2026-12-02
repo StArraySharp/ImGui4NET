@@ -15,15 +15,16 @@
 #   ./tools/generate.sh              # regenerate bindings only
 #   ./tools/generate.sh --native     # also rebuild desktop native libraries
 #   ./tools/generate.sh --android    # also rebuild the Android arm64 libraries
-#   ./tools/generate.sh --macos      # also cross-build the macOS libraries
+#   ./tools/generate.sh --macos      # also build the macOS libraries
+#   ./tools/generate.sh --macos-vulkan-only  # rebuild Vulkan against existing macOS core dylibs
 #   ./tools/generate.sh --all        # desktop + Android + macOS
 #   ./tools/generate.sh --native --no-generate
 #                                    # build libraries only, keep existing bindings
 #   ./tools/generate.sh --help
 #
-# macOS cross-builds run on any host that has clang and ld64.lld (the MSYS2
-# clang package provides both). The SDK is fetched on demand; see
-# tools/fetch-macos-sdk.sh.
+# macOS cross-builds use clang and ld64.lld; native macOS builds can use Xcode's
+# SDK and linker. Vulkan additionally needs headers (VULKAN_INCLUDE_DIR or
+# VULKAN_SDK); the application provides Vulkan dispatch at runtime.
 
 set -euo pipefail
 
@@ -56,12 +57,14 @@ BACKEND_NAMESPACE_PREFIX="ImGui4NET.Backend"
 BUILD_NATIVE=0
 BUILD_ANDROID=0
 BUILD_MACOS=0
+MACOS_VULKAN_ONLY=0
 SKIP_GENERATE=0
 for arg in "$@"; do
     case "$arg" in
         --native) BUILD_NATIVE=1 ;;
         --android) BUILD_ANDROID=1 ;;
         --macos) BUILD_MACOS=1 ;;
+        --macos-vulkan-only) BUILD_MACOS=1; MACOS_VULKAN_ONLY=1; SKIP_GENERATE=1 ;;
         --all) BUILD_NATIVE=1; BUILD_ANDROID=1; BUILD_MACOS=1 ;;
         # Native-only: build the libraries without regenerating bindings. Used
         # when cross-building on a machine whose target triple differs from the
@@ -77,6 +80,11 @@ for arg in "$@"; do
             ;;
     esac
 done
+
+if [ "$MACOS_VULKAN_ONLY" = "1" ] && { [ "$BUILD_NATIVE" = "1" ] || [ "$BUILD_ANDROID" = "1" ]; }; then
+    echo 'error: --macos-vulkan-only cannot be combined with --native, --android or --all' >&2
+    exit 1
+fi
 
 # ---------------------------------------------------------------------------
 # Toolchain discovery
@@ -288,10 +296,9 @@ rm -rf "$TU_DIR"
 # OpenGL2 (fixed-function GL), GLFW, SDL2/3, Glut and Allegro5 have no NDK
 # headers and are therefore skipped there.
 #
-# macOS notes: only the backends whose dependencies ship inside the macOS SDK
-# are built. OpenGL2/OpenGL3 need OpenGL.framework, Glut needs GLUT.framework.
-# GLFW, SDL2/3 and Vulkan would need their own headers, and Metal is
-# Objective-C++ (.mm) which this build does not drive.
+# macOS notes: OpenGL2/OpenGL3 need OpenGL.framework and Glut needs
+# GLUT.framework. Vulkan is handled separately in the macOS build because it
+# needs external headers and uses application-supplied dispatch.
 BACKENDS=(
     "OpenGL2|imgui_impl_opengl2.h|||ImGui_ImplOpenGL2_|windows,linux,osx"
     "OpenGL3|imgui_impl_opengl3.h|||ImGui_ImplOpenGL3_|windows,linux,android,osx"
@@ -490,7 +497,7 @@ fi
 # Every backend build log goes here. Kept out of src/ so nothing stray ends up
 # inside a packed runtimes folder. Created unconditionally: the Android and
 # macOS sections write here too and can be requested on their own.
-BUILD_LOG_DIR="$REPO_ROOT/build/logs"
+BUILD_LOG_DIR="${BUILD_LOG_DIR:-$REPO_ROOT/build/logs}"
 mkdir -p "$BUILD_LOG_DIR"
 
 if [ "$BUILD_NATIVE" = "1" ]; then
@@ -754,17 +761,20 @@ fi
 if [ "$BUILD_MACOS" = "1" ]; then
     echo "==> Building macOS native libraries"
 
-    MACOS_SDK_DIR="${MACOS_SDK_DIR:-$MACOS_SDK_ROOT/$MACOS_SDK_VERSION/MacOSX$MACOS_SDK_VERSION.sdk}"
-    if [ ! -d "$MACOS_SDK_DIR/usr/include" ]; then
-        echo "    SDK not found at $MACOS_SDK_DIR"
-        echo "    fetching it now (set MACOS_SDK_DIR to reuse an existing SDK)"
-        # Re-invoke with the shell that is already running this script. A bare
-        # "bash" would resolve through PATH, where Windows' WSL bash.exe comes
-        # first and cannot open an MSYS path such as /d/repo/tools/x.sh.
-        "${BASH:-/bin/bash}" "$SCRIPT_DIR/fetch-macos-sdk.sh" \
-            "$MACOS_SDK_ROOT/$MACOS_SDK_VERSION"
+    if [ -z "${MACOS_SDK_DIR:-}" ]; then
+        MACOS_SDK_DIR="$MACOS_SDK_ROOT/$MACOS_SDK_VERSION/MacOSX$MACOS_SDK_VERSION.sdk"
+        if [ ! -d "$MACOS_SDK_DIR/usr/include" ]; then
+            if [ "$HOST" = osx ]; then
+                MACOS_SDK_DIR="$(xcrun --sdk macosx --show-sdk-path)"
+            else
+                echo "    SDK not found at $MACOS_SDK_DIR; fetching it now"
+                # Reuse the current shell so Windows doesn't pick up WSL bash.exe.
+                "${BASH:-/bin/bash}" "$SCRIPT_DIR/fetch-macos-sdk.sh" \
+                    "$MACOS_SDK_ROOT/$MACOS_SDK_VERSION"
+            fi
+        fi
     fi
-    if [ ! -d "$MACOS_SDK_DIR/System/Library/Frameworks" ]; then
+    if [ ! -d "$MACOS_SDK_DIR/usr/include" ] || [ ! -d "$MACOS_SDK_DIR/System/Library/Frameworks" ]; then
         echo "error: $MACOS_SDK_DIR is not a usable macOS SDK" >&2
         exit 1
     fi
@@ -794,6 +804,9 @@ if [ "$BUILD_MACOS" = "1" ]; then
             if [ -x "$local_dir/$candidate" ]; then MACOS_LD="$local_dir/$candidate"; break; fi
         done
     fi
+    if [ -z "$MACOS_LD" ] && [ "$HOST" = osx ]; then
+        MACOS_LD="$(xcrun --sdk macosx --find ld)"
+    fi
     if [ -z "$MACOS_LD" ]; then
         cat >&2 <<'EOF'
 error: ld64.lld not found.
@@ -806,6 +819,34 @@ EOF
 
     MACOS_FRAMEWORKS="$MACOS_SDK_DIR/System/Library/Frameworks"
     MACOS_SDK_LIB="$MACOS_SDK_DIR/usr/lib"
+
+    # Find headers only; the loader and ICD belong to the application at runtime.
+    VULKAN_INCLUDE_DIR="${VULKAN_INCLUDE_DIR:-}"
+    if [ -z "$VULKAN_INCLUDE_DIR" ]; then
+        vulkan_header_roots=()
+        if [ -n "${VULKAN_SDK:-}" ]; then
+            vulkan_header_roots+=("$VULKAN_SDK/include" "$VULKAN_SDK/Include")
+        fi
+        [ -z "${MINGW_PREFIX:-}" ] || vulkan_header_roots+=("$MINGW_PREFIX/include")
+        vulkan_header_roots+=("$(dirname "$(dirname "$MACOS_CXX")")/include"
+                             /opt/homebrew/include /usr/local/include /usr/include)
+        for dir in "${vulkan_header_roots[@]}"; do
+            if [ -f "$dir/vulkan/vulkan.h" ]; then
+                VULKAN_INCLUDE_DIR="$dir"
+                break
+            fi
+        done
+    fi
+    if [ -n "$VULKAN_INCLUDE_DIR" ] || [ "$MACOS_VULKAN_ONLY" = "1" ]; then
+        if [ -z "$VULKAN_INCLUDE_DIR" ] || [ ! -f "$VULKAN_INCLUDE_DIR/vulkan/vulkan.h" ]; then
+            echo "error: Vulkan headers not found; set VULKAN_INCLUDE_DIR to the directory containing vulkan/vulkan.h (got '$VULKAN_INCLUDE_DIR')" >&2
+            exit 1
+        fi
+        VULKAN_INCLUDE_DIR="$(cd "$VULKAN_INCLUDE_DIR" && pwd)"
+        echo "    Vulkan headers=$VULKAN_INCLUDE_DIR"
+    else
+        echo '    Vulkan skipped: headers not found (set VULKAN_INCLUDE_DIR or VULKAN_SDK)'
+    fi
 
     echo "    sdk=$MACOS_SDK_DIR"
     echo "    cxx=$MACOS_CXX ld=$MACOS_LD min=$MACOS_MIN_VERSION"
@@ -837,6 +878,35 @@ EOF
         esac
     }
 
+    build_macos_vulkan() {
+        local backend_out="$SRC_DIR/ImGui4NET.Backend.Vulkan/runtimes/$MACOS_RID/native"
+        local backend_lib=libimgui_backend_vulkan.dylib
+        local backend_obj="$obj_dir/Vulkan.o"
+        local backend_log="$BUILD_LOG_DIR/macos-$arch-Vulkan.log"
+
+        # Keep host SDK headers (e.g. MSYS2's C runtime) behind the macOS SDK.
+        (cd "$IMGUI_DIR" && "$MACOS_CXX" "${macos_cflags[@]}" \
+            -mmacosx-version-min="$MACOS_MIN_VERSION" -I. \
+            -DIMGUI_IMPL_VULKAN_NO_PROTOTYPES -idirafter "$VULKAN_INCLUDE_DIR" \
+            -c backends/imgui_impl_vulkan.cpp -o "$backend_obj") 2>"$backend_log" || {
+                echo "error: [$arch] Vulkan compile failed (see $backend_log)" >&2
+                exit 1
+            }
+
+        mkdir -p "$backend_out"
+        "$MACOS_LD" -dylib -arch "$ld_arch" \
+            -platform_version macos "$MACOS_MIN_VERSION" "$MACOS_MIN_VERSION" \
+            -install_name "@loader_path/$backend_lib" \
+            -L "$MACOS_SDK_LIB" -lSystem -lc++ -lc++abi \
+            -o "$backend_out/$backend_lib" "$backend_obj" "$core_lib" 2>>"$backend_log" || {
+                echo "error: [$arch] Vulkan link failed (see $backend_log)" >&2
+                exit 1
+            }
+
+        rm -f "$backend_log"
+        echo "    [$arch] Vulkan backend (application-supplied dispatch)"
+    }
+
     # Objective-C++ compiler flags. -fobjc-arc is what the upstream examples
     # use, and the .mm sources rely on ARC for their object lifetime handling.
     macos_objc_flags=(-fobjc-arc)
@@ -851,13 +921,9 @@ EOF
         triple="$(macos_arch_triple "$arch")"
         ld_arch="$(macos_arch_ld "$arch")"
         core_out="$SRC_DIR/ImGui4NET/runtimes/$MACOS_RID/native"
-        mkdir -p "$core_out"
         core_lib="$core_out/libimgui.dylib"
         obj_dir="$REPO_ROOT/build/macos-obj/$arch"
         mkdir -p "$obj_dir"
-        log="$BUILD_LOG_DIR/macos-$arch-core.log"
-
-        echo "    [$arch] core"
 
         # -mmacosx-version-min stamps the objects with the deployment target so
         # the linker does not warn about them being newer than the platform
@@ -867,6 +933,18 @@ EOF
         macos_cflags=(-target "$triple" -isysroot "$MACOS_SDK_DIR"
                       -std=c++17 -O2 -DNDEBUG -fPIC)
 
+        if [ "$MACOS_VULKAN_ONLY" = "1" ]; then
+            if [ ! -f "$core_lib" ]; then
+                echo "error: [$arch] missing $core_lib; build it with --macos --no-generate first" >&2
+                exit 1
+            fi
+            build_macos_vulkan
+            continue
+        fi
+
+        mkdir -p "$core_out"
+        log="$BUILD_LOG_DIR/macos-$arch-core.log"
+        echo "    [$arch] core"
         core_objs=()
         for unit in imgui.cpp imgui_draw.cpp imgui_tables.cpp imgui_widgets.cpp imgui_demo.cpp; do
             obj="$obj_dir/${unit%.cpp}.o"
@@ -922,6 +1000,10 @@ EOF
 
         rm -f "$log"
         echo "    [$arch] core -> $core_lib ($alias_count LP64 aliases)"
+
+        if [ -n "$VULKAN_INCLUDE_DIR" ]; then
+            build_macos_vulkan
+        fi
 
         # Backends. Each links against the core dylib rather than its objects so
         # the dependency is recorded as @loader_path/libimgui.dylib.

@@ -43,7 +43,7 @@ namespace ImGui4NET
         public uint NextScrollToTabId;
 
         [NativeTypeName("ImGuiID")]
-        public uint VisibleTabId;
+        public uint VisibleTabContentsId;
 
         public int CurrFrameVisible;
 
@@ -91,6 +91,9 @@ namespace ImGui4NET
 
         [NativeTypeName("bool")]
         public byte VisibleTabWasSubmitted;
+
+        [NativeTypeName("bool")]
+        public byte LastTabItemContentsAppearing;
 
         [NativeTypeName("bool")]
         public byte TabsAddedNew;

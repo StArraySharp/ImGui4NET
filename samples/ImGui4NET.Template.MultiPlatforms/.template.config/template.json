@@ -1,0 +1,37 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "ImGui4NET contributors",
+  "classifications": ["Desktop", "Android", "ImGui", "OpenGL", "Vulkan"],
+  "identity": "ImGui4NET.Template.MultiPlatforms",
+  "name": "ImGui4NET multi-renderer app",
+  "shortName": "imgui4net-app",
+  "description": "An ImGui app using OpenGL 4.1, OpenGL ES 3.0 or Vulkan, with an optional Android app.",
+  "sourceName": "ImGui4NET.Template.MultiPlatforms",
+  "preferNameDirectory": true,
+  "tags": { "language": "C#", "type": "project" },
+  "symbols": {
+    "android": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include the optional .NET Android project (arm64)."
+    }
+  },
+  "sources": [
+    {
+      "copyOnly": ["README.md"],
+      "modifiers": [
+        {
+          "condition": "(!android)",
+          "exclude": ["Android/**", "MainActivity.cs"]
+        },
+        {
+          "exclude": ["**/imgui.ini", "**/.vs/**", "**/.idea/**"]
+        }
+      ]
+    }
+  ],
+  "primaryOutputs": [
+    { "path": "ImGui4NET.Template.MultiPlatforms.csproj" }
+  ]
+}

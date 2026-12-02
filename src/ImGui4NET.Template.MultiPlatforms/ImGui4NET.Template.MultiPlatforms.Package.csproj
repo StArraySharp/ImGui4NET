@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>ImGui4NET.Template.MultiPlatforms</PackageId>
+    <PackageType>Template</PackageType>
+    <Description>.NET 10 app template for Dear ImGui with OpenGL, OpenGL ES, Vulkan, and optional Android support.</Description>
+    <PackageTags>dotnet-new;template;imgui;opengl;vulkan;android</PackageTags>
+    <PackageReadmeFile>content/README.md</PackageReadmeFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeSymbols>false</IncludeSymbols>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <IsAotCompatible>false</IsAotCompatible>
+    <IsTrimmable>false</IsTrimmable>
+    <TemplateDirectory>$(MSBuildThisFileDirectory)..\..\samples\ImGui4NET.Template.MultiPlatforms</TemplateDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Remove="Microsoft.SourceLink.GitHub" />
+    <None Remove="$(MSBuildThisFileDirectory)..\..\docs\PACKAGE-README.md" />
+    <None Include="$(TemplateDirectory)\*.cs;$(TemplateDirectory)\ImGui4NET.Template.MultiPlatforms.csproj;$(TemplateDirectory)\README.md"
+          Pack="true" PackagePath="content/" />
+    <None Include="$(TemplateDirectory)\.template.config\template.json"
+          Pack="true" PackagePath="content/.template.config/" />
+    <None Include="$(TemplateDirectory)\Android\*.cs;$(TemplateDirectory)\Android\ImGui4NET.Template.MultiPlatforms.Android.csproj"
+          Pack="true" PackagePath="content/Android/" />
+    <None Include="$(TemplateDirectory)\Desktop\*.cs" Pack="true" PackagePath="content/Desktop/" />
+    <None Include="$(TemplateDirectory)\Renderers\*.cs" Pack="true" PackagePath="content/Renderers/" />
+  </ItemGroup>
+
+</Project>

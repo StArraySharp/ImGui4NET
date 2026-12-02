@@ -32,6 +32,8 @@ namespace ImGui4NET
 
         public float AngledHeadersExtraWidth;
 
+        public ImRect BorderOuterSizes;
+
         public ImVector<ImGuiTableHeaderData> AngledHeadersRequests;
 
         public ImVector<ImGuiTableReconcileColumnData> ReconcileColumnsRequests;
@@ -60,5 +62,8 @@ namespace ImGui4NET
         public float HostBackupItemWidth;
 
         public int HostBackupItemWidthStackSize;
+
+        [NativeTypeName("ImGuiLayoutType")]
+        public int HostBackupLayoutType;
     }
 }

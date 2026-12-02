@@ -345,14 +345,6 @@ namespace ImGui4NET
 
         public float FontGlobalScale;
 
-        [NativeTypeName("const char *(*)(void *)")]
-        public delegate* unmanaged[Cdecl]<void*, sbyte*> GetClipboardTextFn;
-
-        [NativeTypeName("void (*)(void *, const char *)")]
-        public delegate* unmanaged[Cdecl]<void*, sbyte*, void> SetClipboardTextFn;
-
-        public void* ClipboardUserData;
-
         [DllImport("imgui", CallingConvention = CallingConvention.ThisCall, EntryPoint = "_ZN7ImGuiIOC1Ev", ExactSpelling = true)]
         public static extern void ImGuiIO_Ctor(ImGuiIO* pThis);
 

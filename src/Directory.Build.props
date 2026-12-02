@@ -32,8 +32,8 @@
       below warns when they disagree. LibraryRevision is bumped by hand.
     -->
     <PropertyGroup>
-      <ImGuiVersion Condition="'$(ImGuiVersion)' == ''">1.93.0</ImGuiVersion>
-      <LibraryRevision Condition="'$(LibraryRevision)' == ''">6</LibraryRevision>
+      <ImGuiVersion Condition="'$(ImGuiVersion)' == ''">1.93.1</ImGuiVersion>
+      <LibraryRevision Condition="'$(LibraryRevision)' == ''">0</LibraryRevision>
 
       <Version>$(ImGuiVersion).$(LibraryRevision)</Version>
       <AssemblyVersion>$(Version)</AssemblyVersion>
@@ -115,29 +115,39 @@
   </Target>
 
   <!--
-    Native libraries. Every runtime file under runtimes/<rid>/native is copied
-    to the build output and packed into the NuGet package. Adding a new RID is
-    therefore just a matter of dropping files into a new folder.
+    Pack native libraries for every RID. For source project references, copy
+    only the target RID so same-named libraries for different architectures
+    (notably Intel and Apple Silicon) do not overwrite one another.
 
     $(MSBuildProjectDirectory) is used rather than $(MSBuildThisFileDirectory):
     this file lives in src/, one level above each project.
   -->
   <ItemGroup Condition="Exists('$(MSBuildProjectDirectory)/runtimes')">
     <None Include="$(MSBuildProjectDirectory)/runtimes/*/native/*.dll"
-          CopyToOutputDirectory="PreserveNewest"
           Link="%(Filename)%(Extension)"
           Pack="true"
           PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="$(MSBuildProjectDirectory)/runtimes/*/native/*.so"
-          CopyToOutputDirectory="PreserveNewest"
           Link="%(Filename)%(Extension)"
           Pack="true"
           PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
     <None Include="$(MSBuildProjectDirectory)/runtimes/*/native/*.dylib"
-          CopyToOutputDirectory="PreserveNewest"
           Link="%(Filename)%(Extension)"
           Pack="true"
           PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+
+  <Target Name="SelectImGuiNativeRuntime" BeforeTargets="AssignTargetPaths"
+          Condition="Exists('$(MSBuildProjectDirectory)/runtimes')">
+    <PropertyGroup>
+      <_ImGuiCopyRid Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier)</_ImGuiCopyRid>
+      <_ImGuiCopyRid Condition="'$(_ImGuiCopyRid)' == ''">$(NETCoreSdkPortableRuntimeIdentifier)</_ImGuiCopyRid>
+    </PropertyGroup>
+    <ItemGroup>
+      <None Condition="$([System.String]::Copy('%(None.PackagePath)').Replace('\', '/').StartsWith('runtimes/$(_ImGuiCopyRid)/native/'))">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+  </Target>
 
 </Project>

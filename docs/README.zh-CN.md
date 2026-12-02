@@ -2,7 +2,7 @@
 
 [English](../README.md) | **简体中文**
 
-面向 [Dear ImGui](https://github.com/ocornut/imgui) 的**裸机 .NET 绑定**，跟踪 `v1.93.0-docking`。
+面向 [Dear ImGui](https://github.com/ocornut/imgui) 的**裸机 .NET 绑定**，跟踪 `v1.93.1-docking`。
 
 绑定直接暴露原生 C++ API：结构体是布局与原生完全一致的 `unsafe` 值类型，原生导入使用 mangled 入口点。原可变参数文本 API 改为托管格式化入口，再调用固定签名的原生导入；传入格式参数时可能产生分配。
 
@@ -15,6 +15,10 @@ dotnet add package ImGui4NET.Backend.OpenGL3    # 渲染后端
 ```
 
 `win-x64`、`linux-x64`、`osx-x64`、`osx-arm64`、`android-arm64` 的原生库随包发布在 `runtimes/` 下。所有包统一目标 `net10.0`；Direct3D 与 Win32 后端额外提供 `net10.0-windows` 版本（面向 Windows 的项目会自动选它），同时保留 `net10.0` 资产以便非 Windows 限定的项目引用。全部包均兼容 trim 与 NativeAOT。
+
+## 应用模板
+
+[.NET 多渲染器应用模板](../samples/ImGui4NET.Template.MultiPlatforms/README.md)提供可直接运行的桌面项目，支持选择 OpenGL 4.1、OpenGL ES 3.0 或 Vulkan，并可选生成 Android 项目。各平台的显卡与运行时要求见模板文档。
 
 ## 包清单
 

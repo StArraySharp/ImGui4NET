@@ -126,12 +126,14 @@ The LP64 spelling differences are patched at link time by
 | `ANDROID_NDK` | auto-detected | NDK root |
 | `ANDROID_API` | `24` | Android API level |
 | `TOOLCHAIN_PREFIX` | derived from `CXX` | Locates nested headers such as SDL2 |
+| `BUILD_LOG_DIR` | `build/logs` | Native build logs; set a different path for concurrent builds |
 | `MACOS_SDK_DIR` | `third_party/macos-sdk/<version>/MacOSX<version>.sdk` | macOS SDK to build against |
 | `MACOS_SDK_VERSION` | `26.0` | SDK version downloaded when `MACOS_SDK_DIR` is unset |
 | `MACOS_MIN_VERSION` | `11.0` | `-mmacosx-version-min` / `-platform_version` |
 | `MACOS_ARCHES` | `x64 arm64` | Architectures to build |
 | `MACOS_CXX` | auto-detected clang | Compiler used for macOS objects |
-| `MACOS_LD` | auto-detected `ld64.lld` | Mach-O linker |
+| `MACOS_LD` | `ld64.lld`, or Xcode `ld` on macOS | Mach-O linker |
+| `VULKAN_INCLUDE_DIR` | Vulkan SDK or toolchain include directory | Directory containing `vulkan/vulkan.h` for the macOS Vulkan build |
 
 ---
 
@@ -270,8 +272,8 @@ Backends available on Android:
 ./tools/generate.sh --macos --no-generate
 ```
 
-Builds `libimgui.dylib` for `osx-x64` and `osx-arm64`, plus the OpenGL2,
-OpenGL3 and Glut backends. It runs on Windows or Linux — no Mac required.
+Builds `libimgui.dylib` and the applicable backends below for `osx-x64` and
+`osx-arm64`. It runs on macOS or cross-compiles on Windows or Linux.
 
 **The SDK is the one unusual requirement.** Linking a Mach-O needs Apple's
 system headers, the libc++ headers and the `.tbd` stubs that stand in for the
@@ -283,8 +285,9 @@ real shared libraries. None of those come with a normal host toolchain, so
 ./tools/fetch-macos-sdk.sh /opt/sdk     # or somewhere else
 ```
 
-`generate.sh --macos` calls it automatically when `MACOS_SDK_DIR` does not
-exist. The SDK is ~1.4 GB unpacked and git-ignored.
+With `MACOS_SDK_DIR` unset, the script reuses the repo-local SDK if present;
+otherwise it uses Xcode's SDK on macOS and fetches the SDK on cross-build hosts.
+The downloaded SDK is ~1.4 GB unpacked and git-ignored.
 
 Backends available on macOS:
 
@@ -292,10 +295,26 @@ Backends available on macOS:
 |---|:---:|---|
 | OpenGL2 / OpenGL3 | ✅ | `-framework OpenGL` |
 | Glut | ✅ | `-framework OpenGL -framework GLUT -framework Cocoa` |
-| Glfw / Sdl2 / Sdl3 / Vulkan | ❌ | Headers are not part of the SDK; vendoring them is not done yet |
+| Glfw / Sdl2 / Sdl3 | ❌ | Headers are not part of the macOS SDK |
+| Vulkan | ✅ with Vulkan headers | Application-supplied dispatch; no Vulkan loader linked |
 | Metal | ✅ | `-framework Metal -framework MetalKit -framework Cocoa -framework QuartzCore` |
 | Metal4 | ✅ arm64 only | `-framework Metal -framework QuartzCore -framework Cocoa`; requires macOS 26 and Apple Silicon |
 | OSX | ✅ | `-framework Cocoa -framework GameController -framework Metal -framework QuartzCore` |
+
+To rebuild only Vulkan against the existing core dylibs, without regenerating
+bindings or rebuilding other native libraries:
+
+```bash
+VULKAN_INCLUDE_DIR=/path/to/vulkan-sdk/include ./tools/generate.sh --macos-vulkan-only
+```
+
+Set `VULKAN_INCLUDE_DIR` to pin the headers, or let the script discover them
+from `VULKAN_SDK`, MSYS2, or a system include directory. The full macOS build
+skips Vulkan if no headers are discovered; the Vulkan-only build requires them.
+The backend uses `IMGUI_IMPL_VULKAN_NO_PROTOTYPES`. On macOS, install the Vulkan
+SDK loader and MoltenVK ICD, then have the managed app call
+`ImGui_ImplVulkan.LoadFunctions` with a dispatch callback before `Init` or any
+Vulkan backend helper that calls Vulkan.
 
 Three macOS specifics the script handles:
 
@@ -357,7 +376,7 @@ backend with a **per-backend deployment target**:
 
 | Backend | `-mmacosx-version-min` | `minos` | Architectures |
 |---|---|---|---|
-| OpenGL2 / OpenGL3 / Glut / Metal / OSX | `MACOS_MIN_VERSION` (11.0) | 11.0 | x64 + arm64 |
+| OpenGL2 / OpenGL3 / Glut / Vulkan / Metal / OSX | `MACOS_MIN_VERSION` (11.0) | 11.0 | x64 + arm64 |
 | Metal4 | `26.0` | **26.0** | **arm64 only** |
 
 `imgui_impl_metal4.mm` binds `MTL4RenderPassDescriptor` and `MTL4CommandQueue`,
@@ -653,7 +672,7 @@ git tag v1.93.0.2
 git push origin main --tags
 ```
 
-The workflow refuses to publish when a package version differs from the tag.
+The workflow refuses to publish when a package version differs from the tag, allowing for NuGet's removal of a zero fourth component (for example, tag `v1.93.1.0` publishes package version `1.93.1`).
 
 Local dry run:
 

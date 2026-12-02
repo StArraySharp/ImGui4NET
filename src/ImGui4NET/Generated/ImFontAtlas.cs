@@ -40,7 +40,7 @@ namespace ImGui4NET
 
         public void* UserData;
 
-        [NativeTypeName("__AnonymousRecord_imgui_L4062_C5")]
+        [NativeTypeName("__AnonymousRecord_imgui_L4070_C5")]
         public _Anonymous_e__Union Anonymous;
 
         public ImTextureData* TexData;

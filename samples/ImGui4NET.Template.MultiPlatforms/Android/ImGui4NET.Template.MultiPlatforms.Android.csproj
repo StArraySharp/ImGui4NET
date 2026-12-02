@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <ApplicationId>com.imgui4net.sample</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <ImGui4NETVersion Condition="'$(ImGui4NETVersion)' == ''">1.93.1.0</ImGui4NETVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Application.cs" Link="Application.cs" />
+    <Compile Include="..\MainActivity.cs" Link="MainActivity.cs" />
+    <Compile Include="..\Renderers\*.cs" Link="Renderers\%(Filename)%(Extension)" />
+    <PackageReference Include="ImGui4NET" Version="$(ImGui4NETVersion)" />
+    <PackageReference Include="ImGui4NET.Backend.Android" Version="$(ImGui4NETVersion)" />
+    <PackageReference Include="ImGui4NET.Backend.OpenGL3" Version="$(ImGui4NETVersion)" />
+    <PackageReference Include="ImGui4NET.Backend.Vulkan" Version="$(ImGui4NETVersion)" />
+    <PackageReference Include="Silk.NET.Vulkan.Extensions.KHR" Version="2.23.0" />
+  </ItemGroup>
+
+  <Target Name="IncludeImGuiAndroidCppRuntime" AfterTargets="_ResolveMonoAndroidSdks" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_ImGuiNdkDirectory Condition="'$(AndroidNdkDirectory)' != ''">$(AndroidNdkDirectory)</_ImGuiNdkDirectory>
+      <_ImGuiNdkDirectory Condition="'$(_ImGuiNdkDirectory)' == ''">$(_AndroidNdkDirectory)</_ImGuiNdkDirectory>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_ImGuiNdkDirectory)' != ''">
+      <_ImGuiCppRuntime Include="$(_ImGuiNdkDirectory)\toolchains\llvm\prebuilt\*\sysroot\usr\lib\aarch64-linux-android\libc++_shared.so" />
+      <AndroidNativeLibrary Include="@(_ImGuiCppRuntime)" Abi="arm64-v8a" />
+    </ItemGroup>
+    <Error Condition="'@(_ImGuiCppRuntime)' == ''" Text="ImGui requires the arm64 libc++_shared.so from the Android NDK. Set AndroidNdkDirectory to an installed NDK root (r27c or newer)." />
+  </Target>
+
+</Project>

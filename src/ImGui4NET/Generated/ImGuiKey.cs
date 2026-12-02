@@ -189,6 +189,5 @@ namespace ImGui4NET
         ImGuiMod_Super = 1 << 15,
         ImGuiMod_Mask_ = 0xF000,
         ImGuiKey_COUNT = ImGuiKey_NamedKey_END,
-        ImGuiMod_Shortcut = ImGuiMod_Ctrl,
     }
 }

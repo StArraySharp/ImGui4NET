@@ -155,6 +155,10 @@ namespace ImGui4NET
 
         public float MouseCursorScale;
 
+        public ImVec2 SymbolArrowSizeFactor;
+
+        public float SymbolArrowThicknessFactor;
+
         [NativeTypeName("bool")]
         public byte AntiAliasedLines;
 

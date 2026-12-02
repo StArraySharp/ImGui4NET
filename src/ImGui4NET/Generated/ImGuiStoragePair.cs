@@ -26,7 +26,7 @@ namespace ImGui4NET
         [NativeTypeName("ImGuiID")]
         public uint key;
 
-        [NativeTypeName("__AnonymousRecord_imgui_L2977_C5")]
+        [NativeTypeName("__AnonymousRecord_imgui_L2984_C5")]
         public _Anonymous_e__Union Anonymous;
 
         [UnscopedRef]

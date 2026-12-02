@@ -128,6 +128,8 @@ namespace ImGui4NET
 
         public float BorderX2;
 
+        public float BorderSize;
+
         public float HostIndentX;
 
         public float MinColumnWidth;
@@ -328,6 +330,9 @@ namespace ImGui4NET
 
         [NativeTypeName("bool")]
         public byte IsResetVisibilityRequest;
+
+        [NativeTypeName("bool")]
+        public byte IsResetSizesRequest;
 
         [NativeTypeName("bool")]
         public byte IsUnfrozenRows;

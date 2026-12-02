@@ -584,6 +584,9 @@ namespace ImGui4NET
 
         public ImVector<ImGuiShrinkWidthItem> ShrinkWidthBuffer;
 
+        [NativeTypeName("ImGuiTabBarFlags")]
+        public int ConfigDockingTabBarFlags;
+
         public ImGuiBoxSelectState BoxSelectState;
 
         public ImGuiMultiSelectTempData* CurrentMultiSelect;
@@ -734,7 +737,7 @@ namespace ImGui4NET
         [NativeTypeName("ImGuiDemoMarkerCallback")]
         public delegate* unmanaged[Cdecl]<sbyte*, int, sbyte*, void> DemoMarkerCallback;
 
-        [NativeTypeName("const char *[15]")]
+        [NativeTypeName("const char *[16]")]
         public _LocalizationTable_e__FixedBuffer LocalizationTable;
 
         [NativeTypeName("bool")]
@@ -897,6 +900,7 @@ namespace ImGui4NET
             public sbyte* e12;
             public sbyte* e13;
             public sbyte* e14;
+            public sbyte* e15;
 
             public ref sbyte* this[int index]
             {

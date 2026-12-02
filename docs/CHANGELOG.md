@@ -5,6 +5,13 @@ For example `1.93.0.1` is the first revision of the bindings for Dear ImGui
 1.93.0. The revision is bumped by hand whenever a package is republished without
 moving to a new Dear ImGui tag.
 
+## 1.93.1.0
+
+- Update to Dear ImGui `v1.93.1-docking`, regenerate managed bindings and rebuild native libraries.
+- Ship the macOS Vulkan backend for Intel and Apple Silicon. Applications provide Vulkan dispatch and use a Vulkan loader with MoltenVK.
+- Add the `ImGui4NET.Template.MultiPlatforms` package for `dotnet new imgui4net-app`, with OpenGL, OpenGL ES, Vulkan and an optional Android project.
+- NuGet normalizes this release's package version to `1.93.1`.
+
 ## 1.93.0.6
 
 - Statically link winpthreads in the Windows x64 core library and all Windows

@@ -1,6 +1,6 @@
 # ImGui4NET
 
-Bare-metal .NET bindings for [Dear ImGui](https://github.com/ocornut/imgui), tracking `v1.93.0-docking`.
+Bare-metal .NET bindings for [Dear ImGui](https://github.com/ocornut/imgui), tracking `v1.93.1-docking`.
 
 The bindings use `unsafe` value types with the exact native layout and import
 mangled C++ entry points. Selected single-value pointers use managed `ref`,

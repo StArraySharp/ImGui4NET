@@ -19,9 +19,11 @@
     <Project Path="src/ImGui4NET.Backend.OSX/ImGui4NET.Backend.OSX.csproj" />
     <Project Path="src/ImGui4NET.Backend.Allegro5/ImGui4NET.Backend.Allegro5.csproj" />
     <Project Path="src/ImGui4NET.Backend.Android/ImGui4NET.Backend.Android.csproj" />
+    <Project Path="src/ImGui4NET.Template.MultiPlatforms/ImGui4NET.Template.MultiPlatforms.Package.csproj" />
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/ImGui4NET.Sample.OpenGL3/ImGui4NET.Sample.OpenGL3.csproj" />
+    <Project Path="samples/ImGui4NET.Template.MultiPlatforms/ImGui4NET.Template.MultiPlatforms.csproj" />
   </Folder>
 </Solution>
 

@@ -2,7 +2,7 @@
 
 **English** | [简体中文](docs/README.zh-CN.md)
 
-Bare-metal .NET bindings for [Dear ImGui](https://github.com/ocornut/imgui), tracking `v1.93.0-docking`.
+Bare-metal .NET bindings for [Dear ImGui](https://github.com/ocornut/imgui), tracking `v1.93.1-docking`.
 
 The bindings expose the native C++ API directly: structs are `unsafe` value
 types with the exact native layout, and native imports use the mangled entry
@@ -23,6 +23,12 @@ targets `net10.0`. The Direct3D and Win32 backends additionally ship a
 `net10.0-windows` build, which is what a Windows-targeted project resolves;
 the plain `net10.0` asset keeps them usable from a project that is not
 Windows-specific. All packages are trim- and NativeAOT-compatible.
+
+## Application template
+
+The [.NET multi-renderer app template](samples/ImGui4NET.Template.MultiPlatforms/README.md)
+includes a runnable desktop app for OpenGL 4.1, OpenGL ES 3.0 and Vulkan, plus
+an optional Android project. See the template guide for platform requirements.
 
 ## Packages
 

@@ -64,5 +64,6 @@ namespace ImGui4NET
         ImDrawFlags_RoundCornersBottom = ImDrawFlags_RoundBottom,
         ImDrawFlags_RoundCornersLeft = ImDrawFlags_RoundLeft,
         ImDrawFlags_RoundCornersRight = ImDrawFlags_RoundRight,
+        ImDrawFlags_RoundCornersMask_ = ImDrawFlags_RoundMask_,
     }
 }

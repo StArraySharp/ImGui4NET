@@ -30,6 +30,7 @@ namespace ImGui4NET
         ImGuiLocKey_TableReset,
         ImGuiLocKey_TableResetOrder,
         ImGuiLocKey_TableResetVisibility,
+        ImGuiLocKey_TableResetSizing,
         ImGuiLocKey_WindowingMainMenuBar,
         ImGuiLocKey_WindowingPopup,
         ImGuiLocKey_WindowingUntitled,

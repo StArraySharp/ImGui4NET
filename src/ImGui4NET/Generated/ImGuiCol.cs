@@ -88,9 +88,6 @@ namespace ImGui4NET
         ImGuiCol_NavWindowingDimBg,
         ImGuiCol_ModalWindowDimBg,
         ImGuiCol_COUNT,
-        ImGuiCol_TabActive = ImGuiCol_TabSelected,
-        ImGuiCol_TabUnfocused = ImGuiCol_TabDimmed,
-        ImGuiCol_TabUnfocusedActive = ImGuiCol_TabDimmedSelected,
         ImGuiCol_NavHighlight = ImGuiCol_NavCursor,
     }
 }

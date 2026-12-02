@@ -32,6 +32,5 @@ namespace ImGui4NET
         ImGuiSelectableFlags_AllowOverlap = 1 << 4,
         ImGuiSelectableFlags_Highlight = 1 << 5,
         ImGuiSelectableFlags_SelectOnNav = 1 << 6,
-        ImGuiSelectableFlags_DontClosePopups = ImGuiSelectableFlags_NoAutoClosePopups,
     }
 }
