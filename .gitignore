@@ -36,5 +36,8 @@ docs/TODO.md
 # NuGet packages produced by dotnet pack
 artifacts/
 
+# Local generated app and deployment tests
+/.app-test/
+
 # Window layout written by Dear ImGui at runtime
 imgui.ini

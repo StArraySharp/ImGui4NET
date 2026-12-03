@@ -4,6 +4,7 @@ using Android.Views;
 using Silk.NET.Core.Contexts;
 using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
+using Result = Silk.NET.Vulkan.Result;
 
 namespace ImGui4NET.Template.MultiPlatforms.AndroidHost;
 

@@ -54,7 +54,8 @@ internal static unsafe class Program
         try
         {
             ConfigureContext(backend);
-            Window* window = GLFW.CreateWindow(1280, 760, $"ImGui Desktop — {backend}", null, null);
+            string? appName = typeof(Program).Assembly.GetName().Name;
+            Window* window = GLFW.CreateWindow(1280, 760, $"{appName} — {backend}", null, null);
             if (window == null)
                 throw GlfwError($"Could not create a window for {backend}");
 

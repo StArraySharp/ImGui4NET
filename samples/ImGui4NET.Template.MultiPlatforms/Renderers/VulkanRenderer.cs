@@ -6,6 +6,8 @@ using Silk.NET.Core.Contexts;
 using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
 using Silk.NET.Vulkan.Extensions.KHR;
+using ImageView = Silk.NET.Vulkan.ImageView;
+using Result = Silk.NET.Vulkan.Result;
 using Semaphore = Silk.NET.Vulkan.Semaphore;
 
 namespace ImGui4NET.Template.MultiPlatforms;

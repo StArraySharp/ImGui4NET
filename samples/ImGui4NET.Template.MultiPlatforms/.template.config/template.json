@@ -15,6 +15,25 @@
       "datatype": "bool",
       "defaultValue": "false",
       "description": "Include the optional .NET Android project (arm64)."
+    },
+    "rootNamespace": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Root namespace",
+      "description": "Root C# namespace for both projects. Defaults to the project name.",
+      "replaces": "ImGui4NET.Template.MultiPlatforms",
+      "onlyIf": [
+        { "after": "namespace " },
+        { "after": "<RootNamespace>" }
+      ]
+    },
+    "appId": {
+      "type": "parameter",
+      "datatype": "string",
+      "displayName": "Android package name",
+      "description": "Android application ID, e.g. org.example.myapp. Only used with --android.",
+      "defaultValue": "com.imgui4net.sample",
+      "replaces": "com.imgui4net.sample"
     }
   },
   "sources": [

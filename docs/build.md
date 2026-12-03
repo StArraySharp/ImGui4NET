@@ -674,6 +674,12 @@ git push origin main --tags
 
 The workflow refuses to publish when a package version differs from the tag, allowing for NuGet's removal of a zero fourth component (for example, tag `v1.93.1.0` publishes package version `1.93.1`).
 
+For a template-only release, bump `PackageVersion` in
+[`ImGui4NET.Template.MultiPlatforms.Package.csproj`](../src/ImGui4NET.Template.MultiPlatforms/ImGui4NET.Template.MultiPlatforms.Package.csproj),
+then tag the release commit as `template-v<version>` and push that tag. The same
+workflow packs and publishes only the template; the generated apps' binding
+versions do not change.
+
 Local dry run:
 
 ```bash

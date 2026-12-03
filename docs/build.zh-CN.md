@@ -548,6 +548,8 @@ git push origin main --tags
 
 标签与包版本不一致时工作流会拒绝发布；NuGet 会省略值为零的第四段，例如 `v1.93.1.0` 对应 NuGet 包版本 `1.93.1`。
 
+若只发布模板，在 [`ImGui4NET.Template.MultiPlatforms.Package.csproj`](../src/ImGui4NET.Template.MultiPlatforms/ImGui4NET.Template.MultiPlatforms.Package.csproj) 中更新 `PackageVersion`，然后为发布提交打上 `template-v<版本号>` 标签并推送。同一工作流只打包并发布模板，生成项目的绑定库版本不变。
+
 本地预演：
 
 ```bash

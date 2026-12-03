@@ -4,6 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>true</IsPackable>
     <PackageId>ImGui4NET.Template.MultiPlatforms</PackageId>
+    <PackageVersion Condition="'$(AlignTemplateVersion)' != 'true'">1.93.1.1</PackageVersion>
     <PackageType>Template</PackageType>
     <Description>.NET 10 app template for Dear ImGui with OpenGL, OpenGL ES, Vulkan, and optional Android support.</Description>
     <PackageTags>dotnet-new;template;imgui;opengl;vulkan;android</PackageTags>
@@ -28,6 +29,9 @@
           Pack="true" PackagePath="content/Android/" />
     <None Include="$(TemplateDirectory)\Desktop\*.cs" Pack="true" PackagePath="content/Desktop/" />
     <None Include="$(TemplateDirectory)\Renderers\*.cs" Pack="true" PackagePath="content/Renderers/" />
+    <None Include="$(TemplateDirectory)\Shared\*.cs" Pack="true" PackagePath="content/Shared/" />
+    <None Include="$(TemplateDirectory)\Examples\*.cs;$(TemplateDirectory)\Examples\*.vert;$(TemplateDirectory)\Examples\*.frag"
+          Pack="true" PackagePath="content/Examples/" />
   </ItemGroup>
 
 </Project>

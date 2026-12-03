@@ -4,7 +4,8 @@ namespace ImGui4NET.Template.MultiPlatforms;
 
 internal enum GraphicsBackend { OpenGl, OpenGlEs, Vulkan }
 
-internal readonly record struct GraphicsContext(GraphicsBackend Backend, VulkanDeviceContext? Vulkan = null);
+internal readonly record struct GraphicsContext(GraphicsBackend Backend, VulkanDeviceContext? Vulkan = null,
+    Func<string, nint>? GetOpenGlProcAddress = null);
 
 internal readonly record struct VulkanDeviceContext(Vk Api, Instance Instance, PhysicalDevice PhysicalDevice,
     Device Device, Queue GraphicsQueue, uint GraphicsQueueFamily);

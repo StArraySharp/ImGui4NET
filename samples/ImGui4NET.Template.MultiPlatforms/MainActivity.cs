@@ -1,3 +1,4 @@
+using System.Text;
 using Android.App;
 using Android.Graphics;
 using Android.OS;
@@ -5,17 +6,22 @@ using Android.Util;
 using Android.Views;
 using Android.Widget;
 using ImGui4NET;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace ImGui4NET.Template.MultiPlatforms.AndroidHost;
 
-[Activity(Name = "com.imgui4net.sample.MainActivity", Label = "ImGui4NET Android", MainLauncher = true, Exported = true)]
+[Activity(Name = "com.imgui4net.sample.MainActivity", MainLauncher = true, Exported = true)]
 public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreographer.IFrameCallback,
     View.IOnTouchListener, View.IOnGenericMotionListener, View.IOnFocusChangeListener, View.IOnApplyWindowInsetsListener
 {
     private const string LogTag = "ImGui4NET";
     private const string RendererKey = "renderer";
     private readonly IApplication _app = new SimpleApplication();
-    private SurfaceView? _view;
+    private ImGuiSurfaceView? _view;
+    private TextSelectionMenu? _textMenu;
+    private long _longPressStart;
+    private float _touchX, _touchY;
+    private int _touchSlop;
     private Surface? _surface;
     private RenderSession? _session;
     private string? _backend;
@@ -35,9 +41,10 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
             : savedInstanceState.GetString(RendererKey);
         switch (requested?.Trim().ToLowerInvariant())
         {
+            case null when savedInstanceState is not null: ShowSelector(); break;
+            case null:
             case "gles": StartRenderer("gles"); break;
             case "vulkan": StartRenderer("vulkan"); break;
-            case null: ShowSelector(); break;
             default: ShowSelector("Unknown renderer. Choose gles or vulkan."); break;
         }
     }
@@ -109,8 +116,10 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
     {
         DetachSurface();
         _backend = backend;
-        var view = new SurfaceView(this) { Focusable = true, FocusableInTouchMode = true };
+        var view = new ImGuiSurfaceView(this, CommitText, PressImeKey);
         _view = view;
+        _touchSlop = ViewConfiguration.Get(this)!.ScaledTouchSlop;
+        _textMenu = new TextSelectionMenu(view, (id, key) => _session?.TextShortcut(id, key));
         view.Holder!.SetFormat(Format.Rgba8888);
         view.Holder.AddCallback(this);
         view.SetOnTouchListener(this);
@@ -140,7 +149,8 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
     {
         if (OperatingSystem.IsAndroidVersionAtLeast(30))
         {
-            var safe = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout())!;
+            var safe = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout() |
+                WindowInsets.Type.Ime())!;
             view.SetPadding(safe.Left, safe.Top, safe.Right, safe.Bottom);
         }
         return insets;
@@ -149,6 +159,8 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
     private void DetachSurface()
     {
         StopRendering();
+        _textMenu?.Dispose();
+        _textMenu = null;
         if (_view is { } view)
         {
             view.Holder?.RemoveCallback(this);
@@ -205,8 +217,19 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
                 _app.Resize(_width, _height);
                 (_notifiedWidth, _notifiedHeight) = (_width, _height);
             }
-            _session ??= new RenderSession(_surface!, backend, _width, _height, Resources?.DisplayMetrics?.Density ?? 1f, _app);
+            _session ??= new RenderSession(this, _surface!, backend, _width, _height, Resources?.DisplayMetrics?.Density ?? 1f, _app);
             _session.Render(_width, _height);
+            bool longPressed = _longPressStart != 0 &&
+                Stopwatch.GetElapsedTime(_longPressStart).TotalMilliseconds >= ViewConfiguration.LongPressTimeout;
+            if (longPressed)
+            {
+                _longPressStart = 0;
+                _session.SelectWord();
+            }
+            TextEditorState editor = _session.GetTextEditor();
+            bool editing = _view is { HasFocus: true } && HasWindowFocus;
+            _view?.SetImeWanted(editing && editor.Id != 0 && !editor.ReadOnly, editor.Multiline, editor.Password, editor.Id);
+            _textMenu?.Update(editing ? editor : default, _pointer != -1 && !longPressed);
             ScheduleFrame();
         }
         catch (Exception ex)
@@ -223,6 +246,8 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
             Choreographer.Instance!.RemoveFrameCallback(this);
             _framePosted = false;
         }
+        _view?.SetImeWanted(false, false);
+        _textMenu?.Update(default, false);
         RenderSession? session = _session;
         try
         {
@@ -253,6 +278,7 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
 
     private void CancelTouch()
     {
+        _longPressStart = 0;
         if (_pointer == -1)
             return;
         _pointer = -1;
@@ -275,18 +301,26 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
             case MotionEventActions.Down:
                 CancelTouch();
                 _pointer = e.GetPointerId(actionIndex);
+                _touchX = e.GetX(actionIndex);
+                _touchY = e.GetY(actionIndex);
+                _longPressStart = Stopwatch.GetTimestamp();
                 Touch(actionIndex, true);
                 break;
             case MotionEventActions.Move:
                 int index = _pointer == -1 ? -1 : e.FindPointerIndex(_pointer);
                 if (index >= 0)
+                {
+                    if (Math.Abs(e.GetX(index) - _touchX) > _touchSlop || Math.Abs(e.GetY(index) - _touchY) > _touchSlop)
+                        _longPressStart = 0;
                     Touch(index, null);
+                }
                 break;
             case MotionEventActions.Up:
             case MotionEventActions.PointerUp:
                 if (e.GetPointerId(actionIndex) == _pointer)
                 {
                     _pointer = -1;
+                    _longPressStart = 0;
                     Touch(actionIndex, false);
                 }
                 break;
@@ -306,6 +340,32 @@ public sealed class MainActivity : Activity, ISurfaceHolderCallback, Choreograph
                 case false: _app.PointerUp(0, x, y); break;
                 case null: _app.PointerMove(x, y); break;
             }
+        }
+    }
+
+    private void CommitText(string text)
+    {
+        if (_session is not { } session)
+            return;
+        foreach (Rune rune in text.EnumerateRunes())
+        {
+            uint codepoint = (uint)rune.Value;
+            session.TextInput(codepoint);
+            _app.TextInput(codepoint);
+        }
+    }
+
+    private void PressImeKey(Keycode code, int count)
+    {
+        ImGuiKey key = AndroidKeyboard.Map(code);
+        if (_session is not { } session || key == ImGuiKey.ImGuiKey_None)
+            return;
+        for (int i = 0; i < count; i++)
+        {
+            session.Key(key, true);
+            _app.KeyDown(key);
+            session.Key(key, false);
+            _app.KeyUp(key);
         }
     }
 

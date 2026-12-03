@@ -57,7 +57,7 @@ internal sealed unsafe class GlesRenderer : IRenderer
         }
     }
 
-    public GraphicsContext Graphics => new(GraphicsBackend.OpenGlEs);
+    public GraphicsContext Graphics => new(GraphicsBackend.OpenGlEs, GetOpenGlProcAddress: eglGetProcAddress);
 
     public void NewFrame() => ImGui_ImplOpenGL3.NewFrame();
 
@@ -125,6 +125,7 @@ internal sealed unsafe class GlesRenderer : IRenderer
     [DllImport(Egl)] private static extern uint eglDestroyContext(nint display, nint context);
     [DllImport(Egl)] private static extern uint eglTerminate(nint display);
     [DllImport(Egl)] private static extern int eglGetError();
+    [DllImport(Egl)] private static extern nint eglGetProcAddress([MarshalAs(UnmanagedType.LPUTF8Str)] string name);
     [DllImport(Gles)] private static extern void glViewport(int x, int y, int width, int height);
     [DllImport(Gles)] private static extern void glClearColor(float r, float g, float b, float a);
     [DllImport(Gles)] private static extern void glClear(uint mask);

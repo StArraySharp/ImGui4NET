@@ -26,7 +26,8 @@ internal sealed unsafe class GlRenderer : IRenderer
             throw new InvalidOperationException("Dear ImGui could not initialize the OpenGL renderer.");
     }
 
-    public GraphicsContext Graphics => new(_es ? GraphicsBackend.OpenGlEs : GraphicsBackend.OpenGl);
+    public GraphicsContext Graphics => new(_es ? GraphicsBackend.OpenGlEs : GraphicsBackend.OpenGl,
+        GetOpenGlProcAddress: GLFW.GetProcAddress);
 
     public void NewFrame() => ImGui_ImplOpenGL3.NewFrame();
 
